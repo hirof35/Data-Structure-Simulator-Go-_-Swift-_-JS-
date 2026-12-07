@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>データ構造シミュレーター | Go • Swift • JavaScript</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0d1320',
+              950: '#080c14',
+            },
+            go: {
+              DEFAULT: '#00ADD8',
+              dark: '#007d9c',
+              bg: 'rgba(0, 173, 216, 0.12)',
+            },
+            swift: {
+              DEFAULT: '#F05138',
+              dark: '#c23a24',
+              bg: 'rgba(240, 81, 56, 0.12)',
+            },
+            js: {
+              DEFAULT: '#F7DF1E',
+              dark: '#cbb300',
+              bg: 'rgba(247, 223, 30, 0.12)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1320;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* アニメーションキーフレーム */
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 0 18px 4px rgba(56, 189, 248, 0.45); }
+    }
+    @keyframes reallocFlash {
+      0% { background-color: rgba(245, 158, 11, 0.35); border-color: #f59e0b; transform: translateY(-4px); }
+      100% { background-color: rgba(30, 41, 59, 0.8); border-color: #334155; transform: translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 1.2s infinite;
+    }
+    .animate-realloc {
+      animation: reallocFlash 0.85s ease-out forwards;
+    }
+
+    /* コードハイライト行 */
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .code-line-active {
+      background-color: rgba(56, 189, 248, 0.16);
+      border-left-color: #38bdf8;
+    }
+    .code-line-active-go {
+      background-color: rgba(0, 173, 216, 0.18);
+      border-left-color: #00ADD8;
+    }
+    .code-line-active-swift {
+      background-color: rgba(240, 81, 56, 0.18);
+      border-left-color: #F05138;
+    }
+    .code-line-active-js {
+      background-color: rgba(247, 223, 30, 0.16);
+      border-left-color: #F7DF1E;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- トップナビゲーション / ヘッダー -->
+  <header class="border-b border-slate-800/90 bg-slate-925/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">データ構造シミュレーター</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              Runtime & Memory Visualizer
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Go・Swift・JavaScript の実装とメモリ内部挙動をリアルタイム比較</p>
+        </div>
+      </div>
+
+      <!-- 言語バッジ & アニメーション速度 -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden md:flex items-center gap-2 text-xs font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-go-bg text-go border border-go/30 font-semibold">Go 1.24+</span>
+          <span class="px-2.5 py-1 rounded-lg bg-swift-bg text-swift border border-swift/30 font-semibold">Swift 6</span>
+          <span class="px-2.5 py-1 rounded-lg bg-js-bg text-js border border-js/30 font-semibold">ES2025 / V8</span>
+        </div>
+
+        <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5">
+          <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <label for="speedSlider" class="text-xs text-slate-400 whitespace-nowrap">速度</label>
+          <input id="speedSlider" type="range" min="1" max="5" value="3" class="w-16 sm:w-24 accent-sky-400 cursor-pointer" />
+          <span id="speedLabel" class="text-xs font-mono text-sky-400 w-8 text-right">1.0x</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- データ構造セレクタータブ -->
+    <div class="border-t border-slate-800/70 bg-slate-900/50">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 overflow-x-auto">
+        <nav id="dsTabs" class="flex space-x-1 py-2" aria-label="データ構造選択">
+          <!-- JSで動的生成 -->
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- トースト通知エリア (alert()の代替) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツグリッド -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+    <!-- 左・中央カラム (7/12): コントロール + ビジュアライザー + 実行ログ -->
+    <section class="xl:col-span-7 flex flex-col gap-4">
+
+      <!-- 操作コントロールパネル -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="currentDsBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+              Dynamic Array / Slice
+            </span>
+            <h2 id="currentDsTitle" class="text-sm sm:text-base font-bold text-white">動的配列 / スライス</h2>
+          </div>
+
+          <!-- 計算量バッジ -->
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400">直近の操作計算量:</span>
+            <span id="complexityTimeBadge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Time: O(1)
+            </span>
+            <span id="complexitySpaceBadge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+              Space: O(1)
+            </span>
+          </div>
+        </div>
+
+        <!-- 動的フォーム＆アクションボタン -->
+        <div id="controlsContainer" class="flex flex-wrap items-center gap-2.5">
+          <!-- JSでデータ構造ごとに生成 -->
+        </div>
+      </div>
+
+      <!-- ビジュアライゼーションキャンバス -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex-1 flex flex-col min-h-[360px] relative overflow-hidden">
+        <!-- キャンバスヘッダー（メタデータ表示） -->
+        <div id="canvasMetaHeader" class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80 text-xs">
+          <!-- 動的に len/cap, size, height などを表示 -->
+        </div>
+
+        <!-- メイン描画ステージ -->
+        <div id="visualStage" class="flex-1 flex items-center justify-center w-full overflow-x-auto py-2">
+          <!-- SVGやHTMLノードをここに描画 -->
+        </div>
+
+        <!-- 凡例フッター -->
+        <div id="canvasLegend" class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
+          <!-- 凡例 -->
+        </div>
+      </div>
+
+      <!-- ステップ実行ログ -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">ステップ実行トレース & メモリイベントログ</h3>
+          </div>
+          <button id="clearLogBtn" class="text-[11px] text-slate-400 hover:text-slate-200 transition px-2 py-0.5 rounded hover:bg-slate-800">
+            ログ消去
+          </button>
+        </div>
+        <div id="executionLog" class="h-32 overflow-y-auto font-mono text-xs space-y-1.5 pr-1 bg-slate-950/70 rounded-xl p-3 border border-slate-800/80">
+          <!-- ログ項目 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 右カラム (5/12): 言語別実装コード & 内部構造解説 -->
+    <section class="xl:col-span-5 flex flex-col gap-4">
+
+      <!-- 言語切り替え＆コードビューア -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden flex-1">
+        <!-- 言語タブヘッダー -->
+        <div class="bg-slate-925 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5" id="langTabs">
+            <button data-lang="compare" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/40">
+              <span>3言語比較</span>
+            </button>
+            <button data-lang="go" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent">
+              <span class="w-2 h-2 rounded-full bg-go"></span>
+              <span>Go</span>
+            </button>
+            <button data-lang="swift" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent">
+              <span class="w-2 h-2 rounded-full bg-swift"></span>
+              <span>Swift</span>
+            </button>
+            <button data-lang="js" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent">
+              <span class="w-2 h-2 rounded-full bg-js"></span>
+              <span>JavaScript</span>
+            </button>
+          </div>
+
+          <button id="copyCodeBtn" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 transition border border-slate-700/70">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>コピー</span>
+          </button>
+        </div>
+
+        <!-- コード表示エリア -->
+        <div id="codeViewerContainer" class="p-3 sm:p-4 overflow-y-auto max-h-[440px] space-y-4 bg-slate-950/60 font-mono text-xs leading-relaxed">
+          <!-- JSでコードブロックを生成 -->
+        </div>
+      </div>
+
+      <!-- 言語内部仕様・メモリモデル解説パネル -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center gap-2 mb-3">
+          <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">ランタイム内部実装 & メモリ挙動の違い</h3>
+        </div>
+
+        <div id="internalsPanel" class="space-y-2.5 text-xs">
+          <!-- JSで3言語の内部挙動カードをレンダリング -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * データ構造シミュレーター コアロジック (Go / Swift / JavaScript)
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. 状態管理 (Application State)
+    // ----------------------------------------------------------------------------
+    const state = {
+      currentDS: 'array',      // 'array' | 'stack' | 'queue' | 'linkedlist' | 'hashmap' | 'bst'
+      currentLang: 'compare',  // 'compare' | 'go' | 'swift' | 'js'
+      speedMultiplier: 1.0,
+      isAnimating: false,
+      activeOp: null,          // 現在ハイライト中の操作キー (例: 'push', 'pop', 'search'...)
+      highlightState: {
+        indices: [],           // 配列・バケット等のハイライトインデックス
+        foundIndex: -1,
+        reallocated: false,    // メモリ再割り当て発生フラグ
+        activeNodeIds: [],     // リスト・木の走査中ノードID
+        foundNodeId: null,
+        activeBucket: -1,
+        activeKey: null,
+      },
+      // 各データ構造の保持データ
+      data: {
+        array: {
+          items: [12, 28, 45, 70],
+          capacity: 4,
+          memAddr: '0xc0000180a0', // Go風の仮想ヒープアドレス
+          reallocCount: 0,
+        },
+        stack: {
+          items: [10, 20, 30],
+          maxHint: 8,
+        },
+        queue: {
+          items: ['Req-1', 'Req-2', 'Req-3'],
+        },
+        linkedlist: {
+          // { id, val } の配列として単方向リストを表現
+          nodes: [
+            { id: 'n1', val: 15 },
+            { id: 'n2', val: 42 },
+            { id: 'n3', val: 88 },
+          ],
+          nextIdCounter: 4,
+        },
+        hashmap: {
+          bucketCount: 6,
+          // 各バケットは [{ key, val, hash }] のチェイン配列
+          buckets: [
+            [{ key: 'go', val: '1.24', hash: 18 }],
+            [{ key: 'js', val: 'ES25', hash: 7 }],
+            [],
+            [{ key: 'swift', val: '6.0', hash: 15 }, { key: 'rust', val: '1.85', hash: 21 }], // 意図的な衝突デモ
+            [],
+            [{ key: 'ts', val: '5.8', hash: 11 }],
+          ],
+        },
+        bst: {
+          root: null,
+          nextIdCounter: 1,
+        }
+      }
+    };
+
+    // 初期BSTの構築
+    function initDefaultBST() {
+      state.data.bst.root = null;
+      state.data.bst.nextIdCounter = 1;
+      [50, 30, 70, 20, 40, 60, 80].forEach(v => {
+        state.data.bst.root = insertBSTSync(state.data.bst.root, v);
+      });
+    }
+    function insertBSTSync(node, val) {
+      if (!node) {
+        return { id: 'bst-' + (state.data.bst.nextIdCounter++), val, left: null, right: null };
+      }
+      if (val < node.val) node.left = insertBSTSync(node.left, val);
+      else if (val > node.val) node.right = insertBSTSync(node.right, val);
+      return node;
+    }
+    initDefaultBST();
+
+    // ----------------------------------------------------------------------------
+    // 2. データ構造メタデータ・コードスニペット・内部実装解説定義
+    // ----------------------------------------------------------------------------
+    const DS_DEFINITIONS = {
+      array: {
+        id: 'array',
+        label: '動的配列 / スライス',
+        badge: 'Slice / Array',
+        shortDesc: '連続メモリ領域・Capacity拡張と再割り当て',
+        code: {
+          go: {
+            title: 'Go — Slice (Header: ptr, len, cap)',
+            lines: [
+              { text: '// スライスは基底配列へのポインタ・len・capを持つ3ワード構造体', ops: [] },
+              { text: 's := make([]int, 0, 4) // len=0, cap=4', ops: ['init'] },
+              { text: 's = append(s, val)      // cap超過時は新配列を確保しコピー(約2倍)', ops: ['push'] },
+              { text: 's = s[:len(s)-1]        // 末尾削除 (capは維持、要素のゼロ化注意)', ops: ['pop'] },
+              { text: 's = append(s[:idx], append([]int{val}, s[idx:]...)...) // 挿入', ops: ['insert'] },
+              { text: 's = append(s[:idx], s[idx+1:]...) // 削除 (O(n)要素シフト)', ops: ['delete'] },
+            ]
+          },
+          swift: {
+            title: 'Swift — Array<Element> (CoW 値型)',
+            lines: [
+              { text: '// 構造体(値型)だが内部バッファはヒープ共有＋Copy-on-Write', ops: [] },
+              { text: 'var arr: [Int] = []; arr.reserveCapacity(4)', ops: ['init'] },
+              { text: 'arr.append(val)         // 幾何学的成長(2倍)でバッファ拡張', ops: ['push'] },
+              { text: 'arr.removeLast()        // O(1) 末尾要素を破棄', ops: ['pop'] },
+              { text: 'arr.insert(val, at: idx)// O(n) 後続要素をメモリシフト', ops: ['insert'] },
+              { text: 'arr.remove(at: idx)     // O(n) 要素削除し前方へ詰める', ops: ['delete'] },
+            ]
+          },
+          js: {
+            title: 'JavaScript — Array (V8 Dynamic Elements)',
+            lines: [
+              { text: '// V8エンジンが要素型に応じてPACKED_SMI等に最適化', ops: [] },
+              { text: 'const arr = [12, 28, 45, 70]; // 動的サイズ管理', ops: ['init'] },
+              { text: 'arr.push(val);          // 償却 O(1) 末尾追加 (内部容量自動拡張)', ops: ['push'] },
+              { text: 'arr.pop();              // O(1) 末尾要素を取り出し', ops: ['pop'] },
+              { text: 'arr.splice(idx, 0, val);// O(n) 指定位置に挿入', ops: ['insert'] },
+              { text: 'arr.splice(idx, 1);     // O(n) 指定位置を削除・詰め替え', ops: ['delete'] },
+            ]
+          }
+        },
+        internals: [
+          {
+            lang: 'Go',
+            color: 'go',
+            summary: 'スライスヘッダ (24 bytes: DataPtr, Len, Cap)',
+            detail: 'len が cap に達した状態で append() すると、ランタイム(runtime.growslice)が新しい連続メモリ領域（小規模なら2倍、大規模なら約1.25倍）をヒープに確保し、既存要素をコピーしてポインタを差し替えます。'
+          },
+          {
+            lang: 'Swift',
+            color: 'swift',
+            summary: '値セマンティクス + Copy-on-Write (CoW)',
+            detail: '変数代入時は参照カウント(ARC)のみ増えコピーされません。変更(append/insert)時に参照カウントが2以上ならバッファを複製します。成長戦略は2倍拡張です。'
+          },
+          {
+            lang: 'JavaScript',
+            color: 'js',
+            summary: 'V8 Elements Kind (PACKED vs HOLEY / Dictionary)',
+            detail: '密な配列はC++の連続配列に似たバックストアに格納されますが、巨大なインデックス飛び越し(arr[10000]=1)を行うとハッシュテーブルベースの Dictionary Elements モードへ降格します。'
+          }
+        ]
+      },
+
+      stack: {
+        id: 'stack',
+        label: 'スタック (LIFO)',
+        badge: 'Stack • LIFO',
+        shortDesc: '後入れ先出し (Last-In, First-Out)',
+        code: {
+          go: {
+            title: 'Go — Sliceベースのスタック',
+            lines: [
+              { text: '// Go標準ライブラリに専用Stackはなくスライスで表現する', ops: [] },
+              { text: 'stack := []int{10, 20, 30}', ops: ['init'] },
+              { text: 'stack = append(stack, val)        // Push: O(1) 償却', ops: ['push'] },
+              { text: 'top := stack[len(stack)-1]        // Peek: O(1) 参照のみ', ops: ['peek'] },
+              { text: 'stack = stack[:len(stack)-1]      // Pop: O(1) 末尾縮小', ops: ['pop'] },
+            ]
+          },
+          swift: {
+            title: 'Swift — Arrayラッパー構造体',
+            lines: [
+              { text: 'struct Stack<T> { private var storage: [T] = [] }', ops: [] },
+              { text: 'var stack = [10, 20, 30]', ops: ['init'] },
+              { text: 'stack.append(val)                 // Push: O(1) 償却', ops: ['push'] },
+              { text: 'let top = stack.last              // Peek: O(1) Optional返却', ops: ['peek'] },
+              { text: 'let popped = stack.popLast()      // Pop: O(1) 空ならnil', ops: ['pop'] },
+            ]
+          },
+          js: {
+            title: 'JavaScript — Array.prototype.push / pop',
+            lines: [
+              { text: '// JSのArrayは末尾操作(push/pop)が最も高速に最適化される', ops: [] },
+              { text: 'const stack = [10, 20, 30];', ops: ['init'] },
+              { text: 'stack.push(val);                  // Push: O(1) 償却', ops: ['push'] },
+              { text: 'const top = stack.at(-1);         // Peek: O(1) 負インデックス', ops: ['peek'] },
+              { text: 'const popped = stack.pop();       // Pop: O(1) 空ならundefined', ops: ['pop'] },
+            ]
+          }
+        },
+        internals: [
+          {
+            lang: 'Go',
+            color: 'go',
+            summary: 'ポインタ要素のメモリリーク注意',
+            detail: '[]*Node のようなポインタ型のスライスで Pop する場合、stack[len-1] = nil を代入してからスライスを縮小しないと、基底配列に参照が残りGCに回収されません。'
+          },
+          {
+            lang: 'Swift',
+            color: 'swift',
+            summary: 'popLast() vs removeLast()',
+            detail: 'popLast() は空配列でもクラッシュせず nil を返します。removeLast() は要素存在を前提とするため空だとランタイムトラップが発生します。'
+          },
+          {
+            lang: 'JavaScript',
+            color: 'js',
+            summary: 'コールスタックとヒープ配列',
+            detail: 'V8では末尾での push/pop は長さ(lengthプロパティ)のインクリメント/デクリメントのみで完結するため、非常に高速です。'
+          }
+        ]
+      },
+
+      queue: {
+        id: 'queue',
+        label: 'キュー (FIFO)',
+        badge: 'Queue • FIFO',
+        shortDesc: '先入れ先出し (First-In, First-Out)',
+        code: {
+          go: {
+            title: 'Go — Slice / RingBuffer',
+            lines: [
+              { text: '// 簡易スライス実装 (大規模時はリングバッファ推奨)', ops: [] },
+              { text: 'queue := []string{"Req-1", "Req-2", "Req-3"}', ops: ['init'] },
+              { text: 'queue = append(queue, val)        // Enqueue: O(1) 償却', ops: ['enqueue'] },
+              { text: 'front := queue[0]                 // Peek: O(1)', ops: ['peek'] },
+              { text: 'queue = queue[1:]                 // Dequeue: 先頭ポインタ移動', ops: ['dequeue'] },
+            ]
+          },
+          swift: {
+            title: 'Swift — Array.removeFirst() / Deque',
+            lines: [
+              { text: '// Swift CollectionsのDequeなら両端O(1)、Array先頭削除はO(n)', ops: [] },
+              { text: 'var queue = ["Req-1", "Req-2", "Req-3"]', ops: ['init'] },
+              { text: 'queue.append(val)                 // Enqueue: O(1) 償却', ops: ['enqueue'] },
+              { text: 'let front = queue.first           // Peek: O(1)', ops: ['peek'] },
+              { text: 'let item = queue.removeFirst()    // Dequeue: ArrayではO(n)', ops: ['dequeue'] },
+            ]
+          },
+          js: {
+            title: 'JavaScript — Array.push / shift',
+            lines: [
+              { text: '// Array.shift()は全要素のインデックスを再採番するためO(n)', ops: [] },
+              { text: 'const queue = ["Req-1", "Req-2", "Req-3"];', ops: ['init'] },
+              { text: 'queue.push(val);                  // Enqueue: O(1) 償却', ops: ['enqueue'] },
+              { text: 'const front = queue[0];           // Peek: O(1)', ops: ['peek'] },
+              { text: 'const item = queue.shift();       // Dequeue: O(n) 要素シフト', ops: ['dequeue'] },
+            ]
+          }
+        },
+        internals: [
+          {
+            lang: 'Go',
+            color: 'go',
+            summary: 'queue = queue[1:] の隠れたメモリ保持',
+            detail: 'スライスの先頭を縮めるとDataPtrが前へ進むためO(1)ですが、基底配列の先頭側メモリは解放されません。長寿命キューではリングバッファや container/list を使います。'
+          },
+          {
+            lang: 'Swift',
+            color: 'swift',
+            summary: 'swift-collections の Deque<Element>',
+            detail: '標準の Array.removeFirst() は全要素を前方コピーするため O(n) です。公式パッケージ swift-collections の Deque（循環バッファ）を使うと O(1) になります。'
+          },
+          {
+            lang: 'JavaScript',
+            color: 'js',
+            summary: 'イベントループのタスクキュー',
+            detail: 'JSランタイムのマイクロタスク/マクロタスクキューはC++側の循環バッファ等でO(1)実装されていますが、JS配列の shift() は要素数が多いとボトルネックになります。'
+          }
+        ]
+      },
+
+      linkedlist: {
+        id: 'linkedlist',
+        label: '単方向連結リスト',
+        badge: 'Singly Linked List',
+        shortDesc: 'ノードと次ポインタによる非連続メモリ構造',
+        code: {
+          go: {
+            title: 'Go — 構造体ポインタ (*Node)',
+            lines: [
+              { text: 'type Node struct { Val int; Next *Node }', ops: [] },
+              { text: '// Prepend: 新ノードのNextを現Headに向けHead更新 O(1)', ops: ['prepend'] },
+              { text: 'newNode := &Node{Val: val, Next: list.Head}; list.Head = newNode', ops: ['prepend'] },
+              { text: '// Append: 末尾までポインタを辿りNextを接続 O(n)', ops: ['append'] },
+              { text: 'for curr.Next != nil { curr = curr.Next }; curr.Next = &Node{Val: val}', ops: ['append'] },
+              { text: '// Search / Delete: 先頭から順に走査 O(n)', ops: ['search', 'delete'] },
+            ]
+          },
+          swift: {
+            title: 'Swift — class Node (ARC参照カウント)',
+            lines: [
+              { text: 'final class Node<T> { var val: T; var next: Node? }', ops: [] },
+              { text: '// Prepend: 新インスタンスをヒープ確保しhead差し替え O(1)', ops: ['prepend'] },
+              { text: 'let node = Node(val: val, next: head); head = node', ops: ['prepend'] },
+              { text: '// Append: while let next = curr.next で末尾探索 O(n)', ops: ['append'] },
+              { text: 'while let next = curr?.next { curr = next }; curr?.next = Node(val)', ops: ['append'] },
+              { text: '// Delete: 参照を外すとARCが即座にメモリ解放 O(n)', ops: ['search', 'delete'] },
+            ]
+          },
+          js: {
+            title: 'JavaScript — オブジェクト参照チェーン',
+            lines: [
+              { text: 'class Node { constructor(val, next = null) { this.val = val; this.next = next; } }', ops: [] },
+              { text: '// Prepend: O(1)', ops: ['prepend'] },
+              { text: 'this.head = new Node(val, this.head);', ops: ['prepend'] },
+              { text: '// Append: O(n)', ops: ['append'] },
+              { text: 'let cur = this.head; while (cur.next) cur = cur.next; cur.next = new Node(val);', ops: ['append'] },
+              { text: '// Search / Delete: O(n) (孤立ノードはGC対象)', ops: ['search', 'delete'] },
+            ]
+          }
+        },
+        internals: [
+          {
+            lang: 'Go',
+            color: 'go',
+            summary: 'エスケープ解析とヒープ割り当て',
+            detail: '&Node{...} は関数スコープを超えて生存するため、コンパイラのエスケープ解析によりヒープに割り当てられます。CPUキャッシュ局所性は配列より劣ります。'
+          },
+          {
+            lang: 'Swift',
+            color: 'swift',
+            summary: '値型(struct)の再帰禁止とARC解放',
+            detail: 'Swiftのstructは自身を直接保持できないため、ノードには class（参照型）を使います。ノード削除時はARCの参照カウントが0になった瞬間に決定論的にデアロケートされます。'
+          },
+          {
+            lang: 'JavaScript',
+            color: 'js',
+            summary: 'Hidden Class (Shape) の共有',
+            detail: '同じプロパティ順序 (val, next) で初期化された Node インスタンスはV8の同一 Hidden Class を共有し、ポインタ追跡のメモリレイアウトが最適化されます。'
+          }
+        ]
+      },
+
+      hashmap: {
+        id: 'hashmap',
+        label: 'ハッシュマップ / 辞書',
+        badge: 'Hash Map / Dictionary',
+        shortDesc: 'ハッシュ関数によるバケット配置と衝突解決',
+        code: {
+          go: {
+            title: 'Go — map[K]V (Swiss Tables / バケット)',
+            lines: [
+              { text: 'm := make(map[string]string) // ランタイム組込みハッシュテーブル', ops: [] },
+              { text: 'm[key] = val    // Set: ハッシュ計算→バケット格納 (平均 O(1))', ops: ['set'] },
+              { text: 'v, ok := m[key] // Get: okでキー存在有無を判定 (平均 O(1))', ops: ['get'] },
+              { text: 'delete(m, key)  // Delete: エントリ削除・トゥームストーン処理', ops: ['delete'] },
+              { text: '// 注意: Goのmapのイテレーション順序は意図的にランダム化される', ops: [] },
+            ]
+          },
+          swift: {
+            title: 'Swift — Dictionary<Key, Value> (CoW)',
+            lines: [
+              { text: 'var dict: [String: String] = [:] // KeyはHashableプロトコル準拠必須', ops: [] },
+              { text: 'dict[key] = val       // Set: SipHashでハッシュ計算 (平均 O(1))', ops: ['set'] },
+              { text: 'let v = dict[key]     // Get: Optional<Value>を返却 (平均 O(1))', ops: ['get'] },
+              { text: 'dict.removeValue(forKey: key) // Delete: nil代入でも削除可能', ops: ['delete'] },
+              { text: '// オープンアドレス法(線形探査)による高キャッシュ効率実装', ops: [] },
+            ]
+          },
+          js: {
+            title: 'JavaScript — Map (挿入順保証ハッシュテーブル)',
+            lines: [
+              { text: 'const map = new Map(); // 任意の型をキーにできる組み込みMap', ops: [] },
+              { text: 'map.set(key, val);    // Set: O(1) 挿入順序も内部リストで保持', ops: ['set'] },
+              { text: 'const v = map.get(key);// Get: O(1) 存在しなければundefined', ops: ['get'] },
+              { text: 'map.delete(key);      // Delete: O(1) 削除成功時true', ops: ['delete'] },
+              { text: '// V8では決定論的ハッシュテーブル(Deterministic Hash Table)を採用', ops: [] },
+            ]
+          }
+        },
+        internals: [
+          {
+            lang: 'Go',
+            color: 'go',
+            summary: 'Go 1.24のSwiss Tables刷新と非決定性イテレーション',
+            detail: 'Go 1.24から標準のmap実装がSwiss Tablesベースへ刷新され高速化しました。仕様上、for range での走査順序は意図的にランダム化されており順序に依存できません。'
+          },
+          {
+            lang: 'Swift',
+            color: 'swift',
+            summary: 'Hashableプロトコルとランダムシード',
+            detail: 'Hash DoS攻撃を防ぐため、プロセス起動ごとに異なるランダムシードでハッシュ値(Hasher)が計算されます。メモリ上は連続配列のオープンアドレス法です。'
+          },
+          {
+            lang: 'JavaScript',
+            color: 'js',
+            summary: '挿入順序の完全保証 (ECMAScript仕様)',
+            detail: 'Objectとは異なり、Mapはキーが挿入された順序を厳密に保持します。V8ではインデックス配列とデータ配列を分離した決定論的ハッシュテーブルで実現しています。'
+          }
+        ]
+      },
+
+      bst: {
+        id: 'bst',
+        label: '二分探索木 (BST)',
+        badge: 'Binary Search Tree',
+        shortDesc: '左部分木 < 親 < 右部分木 の階層探索構造',
+        code: {
+          go: {
+            title: 'Go — 再帰ポインタ構造体 (*TreeNode)',
+            lines: [
+              { text: 'type TreeNode struct { Val int; Left, Right *TreeNode }', ops: [] },
+              { text: 'func Insert(n *TreeNode, v int) *TreeNode { // 平均 O(log n)', ops: ['insert'] },
+              { text: '  if v < n.Val { n.Left = Insert(n.Left, v) } else { n.Right = Insert(n.Right, v) }', ops: ['insert'] },
+              { text: 'func Search(n *TreeNode, v int) bool {      // 平均 O(log n)', ops: ['search'] },
+              { text: '  if n == nil { return false }; if v == n.Val { return true }', ops: ['search'] },
+              { text: '// Delete: 子が2つの場合は右部分木の最小値(後継)で置換', ops: ['delete'] },
+            ]
+          },
+          swift: {
+            title: 'Swift — class Node または indirect enum',
+            lines: [
+              { text: 'final class TreeNode<T: Comparable> { var val: T; var left, right: TreeNode? }', ops: [] },
+              { text: 'func insert(_ val: T) { // Comparable制約により < > 比較が可能', ops: ['insert'] },
+              { text: '  if val < node.val { ... } else if val > node.val { ... }', ops: ['insert'] },
+              { text: 'func contains(_ val: T) -> Bool { // 平均 O(log n), 最悪 O(n)', ops: ['search'] },
+              { text: '  while let cur = node { if val == cur.val { return true } ... }', ops: ['search'] },
+              { text: '// 値型で表現したい場合は indirect enum で再帰的列挙型を定義可能', ops: ['delete'] },
+            ]
+          },
+          js: {
+            title: 'JavaScript — ES6 Class ベースの二分探索木',
+            lines: [
+              { text: 'class TreeNode { constructor(val) { this.val = val; this.left = this.right = null; } }', ops: [] },
+              { text: 'insert(val) { // 平均 O(log n)', ops: ['insert'] },
+              { text: '  if (val < cur.val) cur.left = ...; else cur.right = ...;', ops: ['insert'] },
+              { text: 'search(val) { // 平均 O(log n)', ops: ['search'] },
+              { text: '  while (cur) { if (val === cur.val) return cur; cur = val < cur.val ? cur.left : cur.right; }', ops: ['search'] },
+              { text: '// 平衡木(AVL/赤黒木)でない場合、昇順挿入でO(n)の片側リスト化に注意', ops: ['delete'] },
+            ]
+          }
+        },
+        internals: [
+          {
+            lang: 'Go',
+            color: 'go',
+            summary: '標準ライブラリにTreeSet/TreeMapは非搭載',
+            detail: 'Go標準ライブラリには平衡二分木（Red-Black Tree等）が含まれないため、必要に応じてジェネリクス (cmp.Ordered) を使って自作するか外部パッケージを利用します。'
+          },
+          {
+            lang: 'Swift',
+            color: 'swift',
+            summary: 'indirect enum によるイミュータブル木構造',
+            detail: 'class による可変木のほかに、indirect enum Tree { case empty; case node(Tree, T, Tree) } と書くことで、値型の永続データ構造としても表現できます。'
+          },
+          {
+            lang: 'JavaScript',
+            color: 'js',
+            summary: 'V8のインラインキャッシュと木構造走査',
+            detail: 'TreeNode の left / right プロパティが常に同じ型（TreeNode または null）で初期化されていれば、V8のJITコンパイラがポインタ追跡を効率的にマシン語化します。'
+          }
+        ]
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // 3. ユーティリティ関数 (Sleep, Toast, Log, Complexity)
+    // ----------------------------------------------------------------------------
+    const sleep = (baseMs) => {
+      const ms = Math.max(40, baseMs / state.speedMultiplier);
+      return new Promise(resolve => setTimeout(resolve, ms));
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-800/95 text-slate-100 border-slate-700',
+        success: 'bg-emerald-950/95 text-emerald-200 border-emerald-700/70',
+        warn: 'bg-amber-950/95 text-amber-200 border-amber-700/70',
+        error: 'bg-rose-950/95 text-rose-200 border-rose-700/70',
+      };
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-md animate-pop-in flex items-center gap-2 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function addLog(message, badge = 'STEP', color = 'sky') {
+      const logBox = document.getElementById('executionLog');
+      const time = new Date().toLocaleTimeString('ja-JP', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const badgeColors = {
+        sky: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        amber: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        rose: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        purple: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+      };
+      const row = document.createElement('div');
+      row.className = 'flex items-start gap-2 text-slate-300 animate-pop-in';
+      row.innerHTML = `
+        <span class="text-slate-500 shrink-0">[${time}]</span>
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold border shrink-0 ${badgeColors[color] || badgeColors.sky}">${badge}</span>
+        <span class="break-all">${message}</span>
+      `;
+      logBox.prepend(row);
+    }
+
+    function setComplexity(timeStr, spaceStr, isWarning = false) {
+      const tEl = document.getElementById('complexityTimeBadge');
+      const sEl = document.getElementById('complexitySpaceBadge');
+      tEl.textContent = `Time: ${timeStr}`;
+      sEl.textContent = `Space: ${spaceStr}`;
+      if (isWarning) {
+        tEl.className = 'px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        tEl.className = 'px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
+    function resetHighlights() {
+      state.highlightState = {
+        indices: [],
+        foundIndex: -1,
+        reallocated: false,
+        activeNodeIds: [],
+        foundNodeId: null,
+        activeBucket: -1,
+        activeKey: null,
+      };
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. UIレンダリング (タブ, コントロール, コード, 内部解説)
+    // ----------------------------------------------------------------------------
+    function renderDSTabs() {
+      const nav = document.getElementById('dsTabs');
+      nav.innerHTML = Object.values(DS_DEFINITIONS).map(ds => {
+        const isActive = ds.id === state.currentDS;
+        return `
+          <button
+            data-ds="${ds.id}"
+            class="ds-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 ${
+              isActive
+                ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
+                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent'
+            }"
+          >
+            <span>${ds.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('.ds-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.isAnimating) return;
+          state.currentDS = btn.dataset.ds;
+          state.activeOp = 'init';
+          resetHighlights();
+          updateAllViews();
+          addLog(`データ構造を「${DS_DEFINITIONS[state.currentDS].label}」に切り替えました`, 'SWITCH', 'sky');
+        });
+      });
+    }
+
+    function renderControls() {
+      const def = DS_DEFINITIONS[state.currentDS];
+      document.getElementById('currentDsBadge').textContent = def.badge;
+      document.getElementById('currentDsTitle').textContent = def.label;
+
+      const container = document.getElementById('controlsContainer');
+      const ds = state.currentDS;
+
+      if (ds === 'array') {
+        container.innerHTML = `
+          <input id="inpVal" type="number" value="99" placeholder="値 (例: 99)" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <input id="inpIdx" type="number" value="1" min="0" placeholder="Index" class="w-20 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="opArrayPush()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition shadow-lg shadow-sky-600/20">Push / Append</button>
+          <button onclick="opArrayPop()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Pop 末尾削除</button>
+          <button onclick="opArrayInsert()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Insert (Index)</button>
+          <button onclick="opArrayDelete()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600/80 hover:bg-rose-500 text-white transition">Delete (Index)</button>
+          <button onclick="opResetDS()" class="ml-auto px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">リセット</button>
+        `;
+      } else if (ds === 'stack') {
+        container.innerHTML = `
+          <input id="inpVal" type="number" value="40" placeholder="値 (例: 40)" class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="opStackPush()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition shadow-lg shadow-sky-600/20">Push (積む)</button>
+          <button onclick="opStackPop()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/85 hover:bg-rose-500 text-white transition">Pop (取り出す)</button>
+          <button onclick="opStackPeek()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600/85 hover:bg-amber-500 text-white transition">Peek (先頭確認)</button>
+          <button onclick="opResetDS()" class="ml-auto px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">リセット</button>
+        `;
+      } else if (ds === 'queue') {
+        container.innerHTML = `
+          <input id="inpVal" type="text" value="Req-4" placeholder="要素 (例: Req-4)" class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="opQueueEnqueue()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition shadow-lg shadow-sky-600/20">Enqueue (末尾追加)</button>
+          <button onclick="opQueueDequeue()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/85 hover:bg-rose-500 text-white transition">Dequeue (先頭取出)</button>
+          <button onclick="opQueuePeek()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600/85 hover:bg-amber-500 text-white transition">Peek (先頭確認)</button>
+          <button onclick="opResetDS()" class="ml-auto px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">リセット</button>
+        `;
+      } else if (ds === 'linkedlist') {
+        container.innerHTML = `
+          <input id="inpVal" type="number" value="64" placeholder="数値" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="opListPrepend()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">Prepend 先頭 O(1)</button>
+          <button onclick="opListAppend()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Append 末尾 O(n)</button>
+          <button onclick="opListSearch()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600/90 hover:bg-amber-500 text-white transition">Search 探索</button>
+          <button onclick="opListDelete()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600/85 hover:bg-rose-500 text-white transition">Delete 値削除</button>
+          <button onclick="opResetDS()" class="ml-auto px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">リセット</button>
+        `;
+      } else if (ds === 'hashmap') {
+        container.innerHTML = `
+          <input id="inpKey" type="text" value="zig" placeholder="Key (例: zig)" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <input id="inpVal" type="text" value="0.14" placeholder="Value" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="opMapSet()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Set(k, v)</button>
+          <button onclick="opMapGet()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600/90 hover:bg-amber-500 text-white transition">Get(k)</button>
+          <button onclick="opMapDelete()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600/85 hover:bg-rose-500 text-white transition">Delete(k)</button>
+          <button onclick="opResetDS()" class="ml-auto px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">リセット</button>
+        `;
+      } else if (ds === 'bst') {
+        container.innerHTML = `
+          <input id="inpVal" type="number" value="45" placeholder="整数値" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="opBSTInsert()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Insert 挿入</button>
+          <button onclick="opBSTSearch()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600/90 hover:bg-amber-500 text-white transition">Search 探索</button>
+          <button onclick="opBSTDelete()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600/85 hover:bg-rose-500 text-white transition">Delete 削除</button>
+          <button onclick="opBSTRandom()" class="px-3 py-2 rounded-xl text-xs font-medium bg-indigo-600/80 hover:bg-indigo-500 text-white transition">ランダム追加</button>
+          <button onclick="opResetDS()" class="ml-auto px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">リセット</button>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function syntaxHighlight(code, lang) {
+      let escaped = escapeHtml(code);
+      // コメントハイライト
+      if (escaped.trim().startsWith('//')) {
+        return `<span class="text-slate-500 italic">${escaped}</span>`;
+      }
+      const commentIdx = escaped.indexOf('//');
+      let mainPart = commentIdx >= 0 ? escaped.slice(0, commentIdx) : escaped;
+      let commentPart = commentIdx >= 0 ? `<span class="text-slate-500 italic">${escaped.slice(commentIdx)}</span>` : '';
+
+      // 文字列
+      mainPart = mainPart.replace(/(".*?")/g, '<span class="text-emerald-300">$1</span>');
+      // キーワード
+      const kwPattern = /\b(func|type|struct|var|let|const|if|else|for|while|return|make|append|delete|new|class|final|private|nil|null|undefined|true|false|int|string|bool|Int|String|Bool)\b/g;
+      mainPart = mainPart.replace(kwPattern, '<span class="text-purple-400 font-semibold">$1</span>');
+      // 数値
+      mainPart = mainPart.replace(/\b(\d+)\b/g, '<span class="text-amber-300">$1</span>');
+
+      return mainPart + commentPart;
+    }
+
+    function renderCodeViewer() {
+      const def = DS_DEFINITIONS[state.currentDS];
+      const container = document.getElementById('codeViewerContainer');
+      const langsToShow = state.currentLang === 'compare' ? ['go', 'swift', 'js'] : [state.currentLang];
+
+      const badgeConfig = {
+        go: { name: 'Go', dot: 'bg-go', text: 'text-go', border: 'border-go/30', activeClass: 'code-line-active-go' },
+        swift: { name: 'Swift', dot: 'bg-swift', text: 'text-swift', border: 'border-swift/30', activeClass: 'code-line-active-swift' },
+        js: { name: 'JavaScript', dot: 'bg-js', text: 'text-js', border: 'border-js/30', activeClass: 'code-line-active-js' },
+      };
+
+      container.innerHTML = langsToShow.map(langKey => {
+        const block = def.code[langKey];
+        const cfg = badgeConfig[langKey];
+        const linesHtml = block.lines.map((lineObj, i) => {
+          const isMatched = state.activeOp && lineObj.ops.includes(state.activeOp);
+          return `
+            <div class="code-line px-3 py-0.5 rounded-r flex items-start gap-3 ${isMatched ? cfg.activeClass : ''}">
+              <span class="text-slate-600 select-none w-4 text-right shrink-0">${i + 1}</span>
+              <pre class="whitespace-pre-wrap break-all flex-1 text-slate-200">${syntaxHighlight(lineObj.text, langKey)}</pre>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border ${cfg.border} bg-slate-900/90 overflow-hidden">
+            <div class="px-3 py-1.5 bg-slate-925 border-b border-slate-800/80 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${cfg.dot}"></span>
+                <span class="font-bold text-[11px] ${cfg.text}">${block.title}</span>
+              </div>
+              ${state.activeOp ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">op: ${state.activeOp}</span>` : ''}
+            </div>
+            <div class="py-2 space-y-0.5">
+              ${linesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInternalsPanel() {
+      const def = DS_DEFINITIONS[state.currentDS];
+      const panel = document.getElementById('internalsPanel');
+      const colorMap = {
+        go: { border: 'border-go/30', badge: 'bg-go-bg text-go border-go/30' },
+        swift: { border: 'border-swift/30', badge: 'bg-swift-bg text-swift border-swift/30' },
+        js: { border: 'border-js/30', badge: 'bg-js-bg text-js border-js/30' },
+      };
+
+      panel.innerHTML = def.internals.map(item => {
+        const c = colorMap[item.color];
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/70 border ${c.border}">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${c.badge}">${item.lang}</span>
+              <span class="font-bold text-slate-200">${item.summary}</span>
+            </div>
+            <p class="text-slate-400 leading-relaxed">${item.detail}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. ビジュアライゼーション描画 (Canvas / SVG / DOM)
+    // ----------------------------------------------------------------------------
+    function renderVisualizer() {
+      const ds = state.currentDS;
+      const metaHeader = document.getElementById('canvasMetaHeader');
+      const stage = document.getElementById('visualStage');
+      const legend = document.getElementById('canvasLegend');
+
+      if (ds === 'array') {
+        const arr = state.data.array;
+        const len = arr.items.length;
+        const cap = arr.capacity;
+
+        metaHeader.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">len: <strong class="text-sky-400">${len}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">cap: <strong class="text-amber-400">${cap}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">heap ptr: <strong class="text-emerald-400">${arr.memAddr}</strong></span>
+          </div>
+          <div class="text-slate-400 font-mono">再割り当て回数: <span class="text-amber-300 font-bold">${arr.reallocCount}</span></div>
+        `;
+
+        // スライスヘッダ + 連続メモリブロック表示
+        let slotsHtml = '';
+        for (let i = 0; i < cap; i++) {
+          const isOccupied = i < len;
+          const isHighlighted = state.highlightState.indices.includes(i);
+          const reallocClass = state.highlightState.reallocated ? 'animate-realloc' : '';
+
+          slotsHtml += `
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="text-[11px] font-mono text-slate-500">[${i}]</span>
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 flex flex-col items-center justify-center transition-all duration-300 ${reallocClass} ${
+                isOccupied
+                  ? isHighlighted
+                    ? 'bg-sky-500/25 border-sky-400 text-white shadow-lg shadow-sky-500/25 scale-105'
+                    : 'bg-slate-800/90 border-slate-600 text-white'
+                  : 'bg-slate-950/60 border-dashed border-slate-700/80 text-slate-600'
+              }">
+                ${
+                  isOccupied
+                    ? `<span class="font-mono font-bold text-base sm:text-lg">${arr.items[i]}</span>
+                       <span class="text-[9px] font-mono text-slate-400 mt-0.5">+${i * 8}B</span>`
+                    : `<span class="text-[10px] font-mono">unused</span>
+                       <span class="text-[9px] font-mono">cap slot</span>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-6 w-full">
+            <!-- Go Slice Header / Swift Array Buffer イメージ -->
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs">
+              <div class="text-slate-400">Slice/Buffer Header:</div>
+              <div class="px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">ptr: ${arr.memAddr}</div>
+              <div class="px-2 py-1 rounded bg-sky-500/10 border border-sky-500/30 text-sky-300">len: ${len}</div>
+              <div class="px-2 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">cap: ${cap}</div>
+            </div>
+
+            <!-- 連続メモリスロット -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 px-2">
+              ${slotsHtml}
+            </div>
+          </div>
+        `;
+
+        legend.innerHTML = `
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-600"></span>使用中要素 (len内)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-950 border border-dashed border-slate-700"></span>予約済み空き容量 (cap - len)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/30 border border-amber-400"></span>cap超過時のヒープ再割り当て (2x拡張)</span>
+        `;
+
+      } else if (ds === 'stack') {
+        const items = state.data.stack.items;
+        metaHeader.innerHTML = `
+          <div class="flex items-center gap-3 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">要素数 (len): <strong class="text-sky-400">${items.length}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Top要素: <strong class="text-emerald-400">${items.length ? items[items.length - 1] : 'nil / empty'}</strong></span>
+          </div>
+          <div class="text-slate-400">LIFO (後入れ先出し)</div>
+        `;
+
+        const stackBlocks = items.map((val, idx) => {
+          const isTop = idx === items.length - 1;
+          const isHighlight = state.highlightState.indices.includes(idx);
+          return `
+            <div class="w-48 sm:w-56 px-4 py-2.5 rounded-xl border-2 flex items-center justify-between font-mono transition-all duration-300 animate-pop-in ${
+              isHighlight
+                ? 'bg-amber-500/25 border-amber-400 text-white scale-105 shadow-lg shadow-amber-500/20'
+                : isTop
+                  ? 'bg-sky-500/20 border-sky-400 text-white'
+                  : 'bg-slate-800/90 border-slate-600 text-slate-200'
+            }">
+              <span class="text-xs text-slate-400">[${idx}]</span>
+              <span class="font-bold text-base">${val}</span>
+              ${isTop ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 font-bold">TOP</span>' : '<span class="w-7"></span>'}
+            </div>
+          `;
+        }).reverse().join('');
+
+        stage.innerHTML = `
+          <div class="flex flex-col items-center justify-end min-h-[240px] w-full">
+            <div class="border-x-2 border-b-2 border-slate-700 rounded-b-2xl p-3 flex flex-col gap-2 min-w-[230px] sm:min-w-[260px] min-h-[180px] justify-end bg-slate-950/50">
+              ${items.length ? stackBlocks : '<div class="text-center text-xs text-slate-500 py-12 font-mono">Stack is Empty</div>'}
+            </div>
+            <span class="text-[11px] font-mono text-slate-500 mt-2">▲ Bottom (Index 0)</span>
+          </div>
+        `;
+
+        legend.innerHTML = `
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500/30 border border-sky-400"></span>スタックトップ (Push/Pop/Peek対象)</span>
+        `;
+
+      } else if (ds === 'queue') {
+        const items = state.data.queue.items;
+        metaHeader.innerHTML = `
+          <div class="flex items-center gap-3 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">要素数: <strong class="text-sky-400">${items.length}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Front: <strong class="text-emerald-400">${items.length ? items[0] : 'empty'}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Rear: <strong class="text-indigo-400">${items.length ? items[items.length - 1] : 'empty'}</strong></span>
+          </div>
+          <div class="text-slate-400">FIFO (先入れ先出し)</div>
+        `;
+
+        const queueBlocks = items.map((val, idx) => {
+          const isFront = idx === 0;
+          const isRear = idx === items.length - 1;
+          const isHighlight = state.highlightState.indices.includes(idx);
+          return `
+            <div class="flex items-center gap-2 animate-pop-in">
+              <div class="px-4 py-3 rounded-xl border-2 flex flex-col items-center min-w-[84px] font-mono transition-all ${
+                isHighlight
+                  ? 'bg-amber-500/25 border-amber-400 text-white scale-105'
+                  : isFront
+                    ? 'bg-emerald-500/20 border-emerald-400 text-white'
+                    : isRear
+                      ? 'bg-sky-500/20 border-sky-400 text-white'
+                      : 'bg-slate-800 border-slate-600 text-slate-200'
+              }">
+                <span class="font-bold text-sm">${val}</span>
+                <div class="flex gap-1 mt-1">
+                  ${isFront ? '<span class="text-[9px] px-1 rounded bg-emerald-400 text-slate-950 font-bold">FRONT</span>' : ''}
+                  ${isRear ? '<span class="text-[9px] px-1 rounded bg-sky-400 text-slate-950 font-bold">REAR</span>' : ''}
+                </div>
+              </div>
+              ${idx < items.length - 1 ? '<span class="text-slate-600 font-bold">→</span>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-4 w-full">
+            <div class="flex items-center justify-between w-full max-w-xl px-4 text-xs font-mono">
+              <span class="text-emerald-400 font-bold">◀ Dequeue (先頭から取出)</span>
+              <span class="text-sky-400 font-bold">Enqueue (末尾へ追加) ◀</span>
+            </div>
+            <div class="border-y-2 border-slate-700 py-4 px-5 flex flex-wrap items-center justify-center gap-2 min-h-[100px] w-full max-w-2xl bg-slate-950/50 rounded-xl">
+              ${items.length ? queueBlocks : '<span class="text-xs font-mono text-slate-500">Queue is Empty</span>'}
+            </div>
+          </div>
+        `;
+
+        legend.innerHTML = `
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/30 border border-emerald-400"></span>Front (Dequeue対象)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500/30 border border-sky-400"></span>Rear (Enqueue位置)</span>
+        `;
+
+      } else if (ds === 'linkedlist') {
+        const nodes = state.data.linkedlist.nodes;
+        metaHeader.innerHTML = `
+          <div class="flex items-center gap-3 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">ノード数: <strong class="text-sky-400">${nodes.length}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Head: <strong class="text-emerald-400">${nodes.length ? nodes[0].val : 'nil'}</strong></span>
+          </div>
+          <div class="text-slate-400">非連続ヒープメモリ・ポインタ連結</div>
+        `;
+
+        const nodesHtml = nodes.map((node, idx) => {
+          const isTraversing = state.highlightState.activeNodeIds.includes(node.id);
+          const isFound = state.highlightState.foundNodeId === node.id;
+          return `
+            <div class="flex items-center gap-2 animate-pop-in">
+              <div class="rounded-xl border-2 overflow-hidden flex font-mono transition-all duration-200 ${
+                isFound
+                  ? 'border-emerald-400 bg-emerald-500/25 scale-105 shadow-lg shadow-emerald-500/25'
+                  : isTraversing
+                    ? 'border-amber-400 bg-amber-500/25 scale-105'
+                    : 'border-slate-600 bg-slate-800'
+              }">
+                <div class="px-3.5 py-2.5 flex flex-col items-center border-r border-slate-600/80">
+                  <span class="text-[9px] text-slate-400">val</span>
+                  <span class="font-bold text-base text-white">${node.val}</span>
+                </div>
+                <div class="px-2.5 py-2.5 flex flex-col items-center justify-center bg-slate-900/70">
+                  <span class="text-[9px] text-slate-400">next</span>
+                  <span class="text-[11px] text-sky-400">${idx < nodes.length - 1 ? 'ptr' : 'nil'}</span>
+                </div>
+              </div>
+              <div class="flex items-center text-sky-400 font-mono font-bold text-sm">
+                <span>──▶</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-2 px-3 py-4">
+            <div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold mr-1">
+              HEAD
+            </div>
+            ${nodesHtml}
+            <div class="px-3 py-2 rounded-xl border border-dashed border-slate-700 text-slate-500 font-mono text-xs">
+              nil / null
+            </div>
+          </div>
+        `;
+
+        legend.innerHTML = `
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/30 border border-amber-400"></span>ポインタ走査中 (curr = curr.Next)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/30 border border-emerald-400"></span>ヒット / 操作完了ノード</span>
+        `;
+
+      } else if (ds === 'hashmap') {
+        const hm = state.data.hashmap;
+        const totalEntries = hm.buckets.reduce((acc, b) => acc + b.length, 0);
+        const loadFactor = (totalEntries / hm.bucketCount).toFixed(2);
+
+        metaHeader.innerHTML = `
+          <div class="flex items-center gap-3 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">バケット数: <strong class="text-sky-400">${hm.bucketCount}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">要素数: <strong class="text-emerald-400">${totalEntries}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">負荷率: <strong class="text-amber-400">${loadFactor}</strong></span>
+          </div>
+          <div class="text-slate-400 font-mono">index = hash(key) % ${hm.bucketCount}</div>
+        `;
+
+        const bucketsHtml = hm.buckets.map((chain, bIdx) => {
+          const isBucketActive = state.highlightState.activeBucket === bIdx;
+          const entriesHtml = chain.length
+            ? chain.map(entry => {
+                const isKeyMatch = state.highlightState.activeKey === entry.key;
+                return `
+                  <div class="flex items-center gap-1.5 animate-pop-in">
+                    <span class="text-slate-500 font-mono">→</span>
+                    <div class="px-3 py-1.5 rounded-lg border font-mono text-xs flex items-center gap-2 ${
+                      isKeyMatch
+                        ? 'bg-emerald-500/25 border-emerald-400 text-white shadow-md shadow-emerald-500/20'
+                        : 'bg-slate-800 border-slate-600 text-slate-200'
+                    }">
+                      <span class="text-sky-300 font-bold">"${escapeHtml(entry.key)}"</span>
+                      <span class="text-slate-500">:</span>
+                      <span class="text-amber-200">"${escapeHtml(entry.val)}"</span>
+                      <span class="text-[10px] text-slate-500">(h:${entry.hash})</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : `<span class="text-xs font-mono text-slate-600 italic ml-2">empty</span>`;
+
+          return `
+            <div class="flex items-center gap-2 p-2 rounded-xl border transition-all ${
+              isBucketActive ? 'bg-sky-500/10 border-sky-400' : 'bg-slate-950/60 border-slate-800'
+            }">
+              <div class="w-16 shrink-0 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center font-mono text-xs font-bold ${
+                isBucketActive ? 'text-sky-300 border-sky-500/50' : 'text-slate-400'
+              }">
+                B[${bIdx}]
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 flex-1">
+                ${entriesHtml}
+              </div>
+              ${chain.length > 1 ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">衝突(Chain)</span>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="w-full max-w-2xl space-y-2">
+            ${bucketsHtml}
+          </div>
+        `;
+
+        legend.innerHTML = `
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500/20 border border-sky-400"></span>ハッシュ計算先バケット</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/40"></span>ハッシュ衝突 (チェイン連結)</span>
+        `;
+
+      } else if (ds === 'bst') {
+        const root = state.data.bst.root;
+        const stats = getBSTStats(root);
+
+        metaHeader.innerHTML = `
+          <div class="flex items-center gap-3 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">ノード数: <strong class="text-sky-400">${stats.count}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">木の高さ: <strong class="text-purple-400">${stats.height}</strong></span>
+          </div>
+          <div class="text-slate-400">Left &lt; Parent &lt; Right</div>
+        `;
+
+        if (!root) {
+          stage.innerHTML = `<div class="text-xs font-mono text-slate-500">Tree is Empty (値をInsertしてください)</div>`;
+        } else {
+          stage.innerHTML = renderBSTSvg(root);
+        }
+
+        legend.innerHTML = `
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500/40 border border-amber-400"></span>比較走査パス</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500/40 border border-emerald-400"></span>一致 / 挿入ノード</span>
+        `;
+      }
+    }
+
+    // BST用のSVGレンダラー
+    function getBSTStats(node) {
+      if (!node) return { count: 0, height: 0 };
+      const l = getBSTStats(node.left);
+      const r = getBSTStats(node.right);
+      return { count: 1 + l.count + r.count, height: 1 + Math.max(l.height, r.height) };
+    }
+
+    function renderBSTSvg(root) {
+      const width = 680;
+      const height = 270;
+      const nodes = [];
+      const edges = [];
+
+      function traverse(node, x, y, dx, depth) {
+        if (!node) return;
+        nodes.push({ node, x, y });
+        const nextY = y + 58;
+        const nextDx = Math.max(32, dx * 0.52);
+        if (node.left) {
+          edges.push({ x1: x, y1: y, x2: x - dx, y2: nextY });
+          traverse(node.left, x - dx, nextY, nextDx, depth + 1);
+        }
+        if (node.right) {
+          edges.push({ x1: x, y1: y, x2: x + dx, y2: nextY });
+          traverse(node.right, x + dx, nextY, nextDx, depth + 1);
+        }
+      }
+
+      traverse(root, width / 2, 32, 155, 0);
+
+      const edgesSvg = edges.map(e =>
+        `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#475569" stroke-width="2" />`
+      ).join('');
+
+      const nodesSvg = nodes.map(({ node, x, y }) => {
+        const isTraversing = state.highlightState.activeNodeIds.includes(node.id);
+        const isFound = state.highlightState.foundNodeId === node.id;
+        let fill = '#1e293b';
+        let stroke = '#64748b';
+        if (isFound) {
+          fill = '#065f46';
+          stroke = '#34d399';
+        } else if (isTraversing) {
+          fill = '#78350f';
+          stroke = '#fbbf24';
+        }
+
+        return `
+          <g class="transition-all duration-300">
+            <circle cx="${x}" cy="${y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+            <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold">
+              ${node.val}
+            </text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[680px] h-auto select-none">
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function updateAllViews() {
+      renderDSTabs();
+      renderControls();
+      renderCodeViewer();
+      renderInternalsPanel();
+      renderVisualizer();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. 各データ構造のインタラクティブ操作ハンドラ
+    // ----------------------------------------------------------------------------
+
+    // --- A. 動的配列 / スライス ---
+    async function opArrayPush() {
+      if (state.isAnimating) return;
+      const val = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(val)) return showToast('有効な数値を入力してください', 'warn');
+
+      state.isAnimating = true;
+      state.activeOp = 'push';
+      resetHighlights();
+      renderCodeViewer();
+
+      const arr = state.data.array;
+      if (arr.items.length >= arr.capacity) {
+        // Capacity超過 -> 再割り当てアニメーション
+        const oldCap = arr.capacity;
+        const newCap = oldCap * 2;
+        arr.capacity = newCap;
+        arr.reallocCount += 1;
+        arr.memAddr = '0xc0000' + Math.floor(10000 + Math.random() * 89999).toString(16);
+        state.highlightState.reallocated = true;
+
+        setComplexity('O(n) 拡張時', 'O(n)', true);
+        addLog(`cap(${oldCap}) 超過！新ヒープ領域(${arr.memAddr})へ cap=${newCap} を確保し既存要素をコピー`, 'REALLOC', 'amber');
+        showToast(`メモリ再割り当て発生！ cap: ${oldCap} → ${newCap}`, 'warn');
+      } else {
+        setComplexity('O(1) 償却', 'O(1)', false);
+        addLog(`末尾へ ${val} を追加 (len: ${arr.items.length} → ${arr.items.length + 1}, cap: ${arr.capacity})`, 'APPEND', 'emerald');
+      }
+
+      arr.items.push(val);
+      state.highlightState.indices = [arr.items.length - 1];
+      renderVisualizer();
+      await sleep(500);
+
+      state.highlightState.reallocated = false;
+      state.isAnimating = false;
+    }
+
+    async function opArrayPop() {
+      if (state.isAnimating) return;
+      const arr = state.data.array;
+      if (arr.items.length === 0) return showToast('配列はすでに空です', 'warn');
+
+      state.isAnimating = true;
+      state.activeOp = 'pop';
+      resetHighlights();
+      renderCodeViewer();
+
+      const lastIdx = arr.items.length - 1;
+      state.highlightState.indices = [lastIdx];
+      renderVisualizer();
+      await sleep(320);
+
+      const removed = arr.items.pop();
+      resetHighlights();
+      renderVisualizer();
+      setComplexity('O(1)', 'O(1)', false);
+      addLog(`末尾要素 ${removed} を削除 (len: ${arr.items.length}, cap: ${arr.capacity} は維持)`, 'POP', 'sky');
+      state.isAnimating = false;
+    }
+
+    async function opArrayInsert() {
+      if (state.isAnimating) return;
+      const arr = state.data.array;
+      const val = Number(document.getElementById('inpVal').value);
+      const idx = Number(document.getElementById('inpIdx').value);
+      if (Number.isNaN(val) || idx < 0 || idx > arr.items.length) {
+        return showToast(`Indexは 0 〜 ${arr.items.length} の範囲で指定してください`, 'warn');
+      }
+
+      state.isAnimating = true;
+      state.activeOp = 'insert';
+      resetHighlights();
+      renderCodeViewer();
+
+      if (arr.items.length >= arr.capacity) {
+        arr.capacity *= 2;
+        arr.reallocCount += 1;
+        arr.memAddr = '0xc0000' + Math.floor(10000 + Math.random() * 89999).toString(16);
+        state.highlightState.reallocated = true;
+        addLog(`挿入に伴い cap 拡張 (${arr.capacity}) & 再割り当て発生`, 'REALLOC', 'amber');
+      }
+
+      arr.items.splice(idx, 0, val);
+      // 挿入位置以降がシフトされたことをハイライト
+      state.highlightState.indices = Array.from({ length: arr.items.length - idx }, (_, k) => idx + k);
+      renderVisualizer();
+      setComplexity('O(n) 要素シフト', 'O(1)', true);
+      addLog(`index[${idx}] に ${val} を挿入し、後続 ${arr.items.length - 1 - idx} 要素を右へシフト`, 'INSERT', 'purple');
+      await sleep(550);
+      state.highlightState.reallocated = false;
+      state.isAnimating = false;
+    }
+
+    async function opArrayDelete() {
+      if (state.isAnimating) return;
+      const arr = state.data.array;
+      const idx = Number(document.getElementById('inpIdx').value);
+      if (arr.items.length === 0 || idx < 0 || idx >= arr.items.length) {
+        return showToast(`削除可能なIndex (0 〜 ${arr.items.length - 1}) を指定してください`, 'warn');
+      }
+
+      state.isAnimating = true;
+      state.activeOp = 'delete';
+      resetHighlights();
+      renderCodeViewer();
+
+      state.highlightState.indices = [idx];
+      renderVisualizer();
+      await sleep(320);
+
+      const [removed] = arr.items.splice(idx, 1);
+      state.highlightState.indices = Array.from({ length: arr.items.length - idx }, (_, k) => idx + k);
+      renderVisualizer();
+      setComplexity('O(n) 要素シフト', 'O(1)', true);
+      addLog(`index[${idx}] の値 ${removed} を削除し、後続要素を左へ詰め替え`, 'DELETE', 'rose');
+      await sleep(400);
+      state.isAnimating = false;
+    }
+
+    // --- B. スタック ---
+    async function opStackPush() {
+      const val = document.getElementById('inpVal').value;
+      if (!val) return;
+      state.activeOp = 'push';
+      resetHighlights();
+      state.data.stack.items.push(val);
+      state.highlightState.indices = [state.data.stack.items.length - 1];
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1) 償却', 'O(1)', false);
+      addLog(`Stack.Push(${val}) — TOPへ積みました`, 'PUSH', 'emerald');
+    }
+
+    async function opStackPop() {
+      const s = state.data.stack.items;
+      if (!s.length) return showToast('スタックは空です (Underflow)', 'warn');
+      state.activeOp = 'pop';
+      resetHighlights();
+      const val = s.pop();
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1)', 'O(1)', false);
+      addLog(`Stack.Pop() -> ${val} を取り出しました`, 'POP', 'rose');
+    }
+
+    async function opStackPeek() {
+      const s = state.data.stack.items;
+      if (!s.length) return showToast('スタックは空です', 'warn');
+      state.activeOp = 'peek';
+      resetHighlights();
+      state.highlightState.indices = [s.length - 1];
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1)', 'O(1)', false);
+      addLog(`Stack.Peek() -> 先頭要素は ${s[s.length - 1]} です`, 'PEEK', 'amber');
+    }
+
+    // --- C. キュー ---
+    async function opQueueEnqueue() {
+      const val = document.getElementById('inpVal').value;
+      if (!val) return;
+      state.activeOp = 'enqueue';
+      resetHighlights();
+      state.data.queue.items.push(val);
+      state.highlightState.indices = [state.data.queue.items.length - 1];
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1) 償却', 'O(1)', false);
+      addLog(`Queue.Enqueue("${val}") — 末尾(Rear)に追加`, 'ENQUEUE', 'emerald');
+    }
+
+    async function opQueueDequeue() {
+      const q = state.data.queue.items;
+      if (!q.length) return showToast('キューは空です', 'warn');
+      state.activeOp = 'dequeue';
+      resetHighlights();
+      const val = q.shift();
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(n) Array / O(1) Deque', 'O(1)', true);
+      addLog(`Queue.Dequeue() -> "${val}" を先頭(Front)から取出`, 'DEQUEUE', 'rose');
+    }
+
+    async function opQueuePeek() {
+      const q = state.data.queue.items;
+      if (!q.length) return showToast('キューは空です', 'warn');
+      state.activeOp = 'peek';
+      resetHighlights();
+      state.highlightState.indices = [0];
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1)', 'O(1)', false);
+      addLog(`Queue.Peek() -> 先頭要素は "${q[0]}" です`, 'PEEK', 'amber');
+    }
+
+    // --- D. 単方向連結リスト ---
+    async function opListPrepend() {
+      if (state.isAnimating) return;
+      const val = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(val)) return;
+      state.activeOp = 'prepend';
+      resetHighlights();
+      const list = state.data.linkedlist;
+      const newNode = { id: 'n' + (list.nextIdCounter++), val };
+      list.nodes.unshift(newNode);
+      state.highlightState.foundNodeId = newNode.id;
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1)', 'O(1)', false);
+      addLog(`Prepend(${val}): ポインタ付け替えのみで先頭に O(1) 挿入`, 'PREPEND', 'emerald');
+    }
+
+    async function opListAppend() {
+      if (state.isAnimating) return;
+      const val = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(val)) return;
+
+      state.isAnimating = true;
+      state.activeOp = 'append';
+      resetHighlights();
+      renderCodeViewer();
+
+      const list = state.data.linkedlist;
+      // 末尾までポインタ走査アニメーション
+      for (let i = 0; i < list.nodes.length; i++) {
+        state.highlightState.activeNodeIds = [list.nodes[i].id];
+        renderVisualizer();
+        await sleep(300);
+      }
+
+      const newNode = { id: 'n' + (list.nextIdCounter++), val };
+      list.nodes.push(newNode);
+      state.highlightState.activeNodeIds = [];
+      state.highlightState.foundNodeId = newNode.id;
+      renderVisualizer();
+      setComplexity('O(n) 末尾走査', 'O(1)', true);
+      addLog(`Append(${val}): 先頭から ${list.nodes.length - 1} ノード辿り末尾に接続`, 'APPEND', 'sky');
+      state.isAnimating = false;
+    }
+
+    async function opListSearch() {
+      if (state.isAnimating) return;
+      const target = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(target)) return;
+
+      state.isAnimating = true;
+      state.activeOp = 'search';
+      resetHighlights();
+      renderCodeViewer();
+
+      const list = state.data.linkedlist;
+      for (let i = 0; i < list.nodes.length; i++) {
+        const node = list.nodes[i];
+        state.highlightState.activeNodeIds = [node.id];
+        renderVisualizer();
+        await sleep(340);
+
+        if (node.val === target) {
+          state.highlightState.foundNodeId = node.id;
+          renderVisualizer();
+          setComplexity('O(n)', 'O(1)', true);
+          addLog(`Search(${target}): ${i + 1} ステップ目で発見！`, 'FOUND', 'emerald');
+          showToast(`値 ${target} が見つかりました！`, 'success');
+          state.isAnimating = false;
+          return;
+        }
+      }
+
+      resetHighlights();
+      renderVisualizer();
+      setComplexity('O(n)', 'O(1)', true);
+      addLog(`Search(${target}): 末尾(nil)まで走査しましたが存在しません`, 'MISS', 'rose');
+      showToast(`値 ${target} はリスト内に存在しません`, 'warn');
+      state.isAnimating = false;
+    }
+
+    async function opListDelete() {
+      if (state.isAnimating) return;
+      const target = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(target)) return;
+
+      state.isAnimating = true;
+      state.activeOp = 'delete';
+      resetHighlights();
+      renderCodeViewer();
+
+      const list = state.data.linkedlist;
+      for (let i = 0; i < list.nodes.length; i++) {
+        const node = list.nodes[i];
+        state.highlightState.activeNodeIds = [node.id];
+        renderVisualizer();
+        await sleep(320);
+
+        if (node.val === target) {
+          list.nodes.splice(i, 1);
+          resetHighlights();
+          renderVisualizer();
+          setComplexity('O(n)', 'O(1)', true);
+          addLog(`Delete(${target}): 前ノードの Next ポインタをバイパスし削除完了`, 'DELETE', 'rose');
+          state.isAnimating = false;
+          return;
+        }
+      }
+
+      resetHighlights();
+      renderVisualizer();
+      showToast(`削除対象 ${target} が見つかりません`, 'warn');
+      state.isAnimating = false;
+    }
+
+    // --- E. ハッシュマップ ---
+    function computeSimpleHash(keyStr) {
+      let h = 0;
+      for (let i = 0; i < keyStr.length; i++) {
+        h = (h * 31 + keyStr.charCodeAt(i)) & 0x7fffffff;
+      }
+      return h;
+    }
+
+    async function opMapSet() {
+      const key = document.getElementById('inpKey').value.trim();
+      const val = document.getElementById('inpVal').value.trim();
+      if (!key) return showToast('Keyを入力してください', 'warn');
+
+      state.activeOp = 'set';
+      resetHighlights();
+      const hm = state.data.hashmap;
+      const hash = computeSimpleHash(key);
+      const bIdx = hash % hm.bucketCount;
+      const chain = hm.buckets[bIdx];
+
+      const existing = chain.find(e => e.key === key);
+      if (existing) {
+        existing.val = val;
+        addLog(`Set("${key}", "${val}"): バケット B[${bIdx}] の既存キーを上書き更新`, 'UPDATE', 'sky');
+      } else {
+        const isCollision = chain.length > 0;
+        chain.push({ key, val, hash });
+        if (isCollision) {
+          addLog(`Set("${key}", "${val}"): hash=${hash} -> B[${bIdx}] でハッシュ衝突！チェイン末尾に追加`, 'COLLISION', 'amber');
+          showToast(`B[${bIdx}] でハッシュ衝突が発生しチェイン連結されました`, 'warn');
+        } else {
+          addLog(`Set("${key}", "${val}"): hash=${hash} -> B[${bIdx}] に O(1) 格納`, 'SET', 'emerald');
+        }
+      }
+
+      state.highlightState.activeBucket = bIdx;
+      state.highlightState.activeKey = key;
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1) 平均 / O(n) 最悪', 'O(1)', false);
+    }
+
+    async function opMapGet() {
+      const key = document.getElementById('inpKey').value.trim();
+      if (!key) return showToast('検索するKeyを入力してください', 'warn');
+
+      state.activeOp = 'get';
+      resetHighlights();
+      const hm = state.data.hashmap;
+      const hash = computeSimpleHash(key);
+      const bIdx = hash % hm.bucketCount;
+      const chain = hm.buckets[bIdx];
+
+      state.highlightState.activeBucket = bIdx;
+      const found = chain.find(e => e.key === key);
+
+      if (found) {
+        state.highlightState.activeKey = key;
+        setComplexity('O(1) 平均', 'O(1)', false);
+        addLog(`Get("${key}") -> B[${bIdx}] から "${found.val}" を取得`, 'GET', 'emerald');
+        showToast(`${key} = "${found.val}" (B[${bIdx}])`, 'success');
+      } else {
+        setComplexity('O(1) 平均', 'O(1)', false);
+        addLog(`Get("${key}") -> B[${bIdx}] にキーが存在しません (nil / undefined)`, 'MISS', 'rose');
+        showToast(`キー "${key}" は存在しません`, 'warn');
+      }
+      renderCodeViewer();
+      renderVisualizer();
+    }
+
+    async function opMapDelete() {
+      const key = document.getElementById('inpKey').value.trim();
+      if (!key) return;
+
+      state.activeOp = 'delete';
+      resetHighlights();
+      const hm = state.data.hashmap;
+      const hash = computeSimpleHash(key);
+      const bIdx = hash % hm.bucketCount;
+      const chain = hm.buckets[bIdx];
+      const idx = chain.findIndex(e => e.key === key);
+
+      state.highlightState.activeBucket = bIdx;
+      if (idx >= 0) {
+        chain.splice(idx, 1);
+        addLog(`Delete("${key}"): B[${bIdx}] からエントリを削除`, 'DELETE', 'rose');
+      } else {
+        showToast(`削除対象のキー "${key}" が見つかりません`, 'warn');
+      }
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(1) 平均', 'O(1)', false);
+    }
+
+    // --- F. 二分探索木 (BST) ---
+    async function opBSTInsert() {
+      if (state.isAnimating) return;
+      const val = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(val)) return;
+
+      state.isAnimating = true;
+      state.activeOp = 'insert';
+      resetHighlights();
+      renderCodeViewer();
+
+      const bst = state.data.bst;
+      if (!bst.root) {
+        bst.root = { id: 'bst-' + (bst.nextIdCounter++), val, left: null, right: null };
+        state.highlightState.foundNodeId = bst.root.id;
+        renderVisualizer();
+        addLog(`Insert(${val}): ルートノードとして挿入`, 'INSERT', 'emerald');
+        state.isAnimating = false;
+        return;
+      }
+
+      let cur = bst.root;
+      const pathIds = [];
+      while (cur) {
+        pathIds.push(cur.id);
+        state.highlightState.activeNodeIds = [...pathIds];
+        renderVisualizer();
+        await sleep(340);
+
+        if (val === cur.val) {
+          showToast(`値 ${val} は既に木に存在します`, 'warn');
+          state.isAnimating = false;
+          return;
+        } else if (val < cur.val) {
+          if (!cur.left) {
+            cur.left = { id: 'bst-' + (bst.nextIdCounter++), val, left: null, right: null };
+            state.highlightState.foundNodeId = cur.left.id;
+            break;
+          }
+          cur = cur.left;
+        } else {
+          if (!cur.right) {
+            cur.right = { id: 'bst-' + (bst.nextIdCounter++), val, left: null, right: null };
+            state.highlightState.foundNodeId = cur.right.id;
+            break;
+          }
+          cur = cur.right;
+        }
+      }
+
+      renderVisualizer();
+      setComplexity('O(log n) 平均 / O(n) 最悪', 'O(h)', false);
+      addLog(`Insert(${val}): 深さ ${pathIds.length} で挿入完了`, 'INSERT', 'emerald');
+      state.isAnimating = false;
+    }
+
+    async function opBSTSearch() {
+      if (state.isAnimating) return;
+      const val = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(val)) return;
+
+      state.isAnimating = true;
+      state.activeOp = 'search';
+      resetHighlights();
+      renderCodeViewer();
+
+      let cur = state.data.bst.root;
+      const pathIds = [];
+      while (cur) {
+        pathIds.push(cur.id);
+        state.highlightState.activeNodeIds = [...pathIds];
+        renderVisualizer();
+        await sleep(360);
+
+        if (val === cur.val) {
+          state.highlightState.foundNodeId = cur.id;
+          renderVisualizer();
+          setComplexity('O(log n) 平均', 'O(1)', false);
+          addLog(`Search(${val}): ${pathIds.length} 回の比較で発見！`, 'FOUND', 'emerald');
+          showToast(`ノード ${val} が見つかりました`, 'success');
+          state.isAnimating = false;
+          return;
+        }
+        cur = val < cur.val ? cur.left : cur.right;
+      }
+
+      renderVisualizer();
+      addLog(`Search(${val}): 葉ノード到達・見つかりませんでした`, 'MISS', 'rose');
+      showToast(`値 ${val} は木に存在しません`, 'warn');
+      state.isAnimating = false;
+    }
+
+    function deleteBSTNode(node, val) {
+      if (!node) return null;
+      if (val < node.val) {
+        node.left = deleteBSTNode(node.left, val);
+      } else if (val > node.val) {
+        node.right = deleteBSTNode(node.right, val);
+      } else {
+        if (!node.left) return node.right;
+        if (!node.right) return node.left;
+        // 右部分木の最小ノード(後継者)を探す
+        let minNode = node.right;
+        while (minNode.left) minNode = minNode.left;
+        node.val = minNode.val;
+        node.right = deleteBSTNode(node.right, minNode.val);
+      }
+      return node;
+    }
+
+    async function opBSTDelete() {
+      if (state.isAnimating) return;
+      const val = Number(document.getElementById('inpVal').value);
+      if (Number.isNaN(val)) return;
+
+      state.activeOp = 'delete';
+      resetHighlights();
+      state.data.bst.root = deleteBSTNode(state.data.bst.root, val);
+      renderCodeViewer();
+      renderVisualizer();
+      setComplexity('O(log n) 平均', 'O(h)', false);
+      addLog(`Delete(${val}): ノード削除および部分木再接続を実行`, 'DELETE', 'rose');
+    }
+
+    async function opBSTRandom() {
+      const rand = Math.floor(Math.random() * 90) + 10;
+      document.getElementById('inpVal').value = rand;
+      await opBSTInsert();
+    }
+
+    // --- リセット機能 ---
+    function opResetDS() {
+      if (state.isAnimating) return;
+      resetHighlights();
+      state.activeOp = 'init';
+      const ds = state.currentDS;
+      if (ds === 'array') {
+        state.data.array = { items: [12, 28, 45, 70], capacity: 4, memAddr: '0xc0000180a0', reallocCount: 0 };
+      } else if (ds === 'stack') {
+        state.data.stack = { items: [10, 20, 30], maxHint: 8 };
+      } else if (ds === 'queue') {
+        state.data.queue = { items: ['Req-1', 'Req-2', 'Req-3'] };
+      } else if (ds === 'linkedlist') {
+        state.data.linkedlist = {
+          nodes: [{ id: 'n1', val: 15 }, { id: 'n2', val: 42 }, { id: 'n3', val: 88 }],
+          nextIdCounter: 4
+        };
+      } else if (ds === 'hashmap') {
+        state.data.hashmap.buckets = [
+          [{ key: 'go', val: '1.24', hash: 18 }],
+          [{ key: 'js', val: 'ES25', hash: 7 }],
+          [],
+          [{ key: 'swift', val: '6.0', hash: 15 }, { key: 'rust', val: '1.85', hash: 21 }],
+          [],
+          [{ key: 'ts', val: '5.8', hash: 11 }],
+        ];
+      } else if (ds === 'bst') {
+        initDefaultBST();
+      }
+      updateAllViews();
+      addLog('初期状態にリセットしました', 'RESET', 'sky');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. イベントリスナー & 初期化
+    // ----------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      // 言語タブ切り替え
+      document.querySelectorAll('.lang-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentLang = btn.dataset.lang;
+          document.querySelectorAll('.lang-tab').forEach(b => {
+            const active = b.dataset.lang === state.currentLang;
+            b.className = active
+              ? 'lang-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/40'
+              : 'lang-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent';
+          });
+          renderCodeViewer();
+        });
+      });
+
+      // 速度スライダー
+      const speedSlider = document.getElementById('speedSlider');
+      const speedLabel = document.getElementById('speedLabel');
+      const speedMap = { '1': 0.5, '2': 0.75, '3': 1.0, '4': 1.5, '5': 2.2 };
+      speedSlider.addEventListener('input', () => {
+        const mult = speedMap[speedSlider.value] || 1.0;
+        state.speedMultiplier = mult;
+        speedLabel.textContent = mult.toFixed(1) + 'x';
+      });
+
+      // ログ消去
+      document.getElementById('clearLogBtn').addEventListener('click', () => {
+        document.getElementById('executionLog').innerHTML = '';
+      });
+
+      // コードコピー (iFrame安全な execCommand 使用)
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        const def = DS_DEFINITIONS[state.currentDS];
+        const langs = state.currentLang === 'compare' ? ['go', 'swift', 'js'] : [state.currentLang];
+        const textToCopy = langs.map(l => {
+          const b = def.code[l];
+          return `// === ${b.title} ===\n` + b.lines.map(x => x.text).join('\n');
+        }).join('\n\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('コードスニペットをクリップボードにコピーしました', 'success');
+        } catch (err) {
+          showToast('コピーに失敗しました', 'error');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // 初回描画
+      state.activeOp = 'init';
+      updateAllViews();
+      addLog('シミュレーターを起動しました。上部のタブからデータ構造を選択して操作を試してください。', 'READY', 'emerald');
+    });
+  </script>
+</body>
+</html>
